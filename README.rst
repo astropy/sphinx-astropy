@@ -78,3 +78,29 @@ This would pull in the following as well:
 
 * ``astropy-sphinx-theme >=3.0``
 * All ``confv3`` dependencies.
+
+Using local inventories for offline builds
+-------------------------------------------
+
+To resolve external references without contacting documentation servers,
+save the relevant projects' ``objects.inv`` files ahead of time. For example,
+put NumPy's inventory in ``inventories/numpy.inv`` next to ``conf.py``. After
+importing the default configuration, select the inventories available
+locally in ``conf.py``::
+
+    from pathlib import Path
+
+    inventory_dir = Path(__file__).resolve().parent / "inventories"
+    intersphinx_mapping = {
+        "numpy": (intersphinx_mapping["numpy"][0], str(inventory_dir / "numpy.inv")),
+        "pythonloc": intersphinx_mapping["pythonloc"],
+    }
+
+The first element keeps the original URL for generated links. The second
+points Sphinx at a local file. Add an entry for each additional project you
+reference. Keeping a remote fallback or ``None`` in the inventory list can
+still trigger network requests. Omitting an inventory can leave references
+unresolved.
+
+For builds that do not need external links, ``-D disable_intersphinx=1``
+clears the mapping entirely.
